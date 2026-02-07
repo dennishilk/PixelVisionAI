@@ -1,0 +1,6 @@
+core:
+  capture_fps: 10
+  stack_size: 4
+  overlay_enabled: true
+game:
+  adapter: generic_sandbox

@@ -1,0 +1,9 @@
+core:
+  capture_fps: 10
+  stack_size: 4
+  overlay_enabled: true
+  log_dir: logs
+  emergency_stop_key: esc
+  deadman_timeout_s: 5.0
+  frame_width: 320
+  frame_height: 180
