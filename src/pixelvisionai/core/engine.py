@@ -80,6 +80,7 @@ class CoreEngine:
             observation = self.vision.capture_preprocessed()
             stacked = self.frame_stack.push(observation)
             state = self.adapter.detect_game_state(stacked)
+            actions = list(self.adapter.get_available_actions(state))
             reward = self.adapter.compute_reward(prev_state or state, state)
             self.state.last_reward = reward
             self.logger.log({"step": self.state.step, "reward": reward, "state": state})
@@ -89,6 +90,8 @@ class CoreEngine:
                 break
             if self.safety.check_deadman() or self.safety.state.emergency_stop_triggered:
                 break
+            if actions:
+                self.step_action(actions[0])
             prev_state = state
             if max_steps is not None and self.state.step >= max_steps:
                 break

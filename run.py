@@ -1,35 +1,33 @@
 from __future__ import annotations
 
 import argparse
-from typing import Dict
+import importlib
+from typing import Type
 
-from pixelvisionai.core.config import EngineConfig, load_config
-from pixelvisionai.core.engine import CoreEngine
-from pixelvisionai.games.captain_of_industry.adapter import CaptainOfIndustryAdapter
-from pixelvisionai.games.generic_sandbox.adapter import GenericSandboxAdapter
+from pixelvisionai.core.config import load_config
+from pixelvisionai.core.engine import CoreEngine, GameAdapter
 
 
-ADAPTERS: Dict[str, type] = {
-    "captain_of_industry": CaptainOfIndustryAdapter,
-    "generic_sandbox": GenericSandboxAdapter,
-}
-
-CONFIGS: Dict[str, str] = {
-    "captain_of_industry": "configs/captain_of_industry.yaml",
-    "generic_sandbox": "configs/generic.yaml",
-}
+def load_adapter(game_name: str) -> Type[GameAdapter]:
+    module_path = f"pixelvisionai.games.{game_name}.adapter"
+    module = importlib.import_module(module_path)
+    adapter_cls = getattr(module, "GameAdapterImpl", None)
+    if adapter_cls is None:
+        raise AttributeError(f"{module_path} must define GameAdapterImpl")
+    if not issubclass(adapter_cls, GameAdapter):
+        raise TypeError(f"{module_path}.GameAdapterImpl must inherit GameAdapter")
+    return adapter_cls
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="PixelVisionAI runner")
-    parser.add_argument("--game", required=True, choices=ADAPTERS.keys())
-    parser.add_argument("--config", default=None)
+    parser.add_argument("--game", required=True)
+    parser.add_argument("--config", required=True)
     parser.add_argument("--max-steps", type=int, default=100)
     args = parser.parse_args()
 
-    config_path = args.config or CONFIGS[args.game]
-    config = load_config(config_path)
-    adapter = ADAPTERS[args.game]()
+    config = load_config(args.config)
+    adapter = load_adapter(args.game)()
     engine = CoreEngine(adapter=adapter, config=config)
     engine.run(max_steps=args.max_steps)
 
