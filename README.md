@@ -97,10 +97,11 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Run the example adapters:
+Run the example adapters (adapters are dynamically loaded from
+`pixelvisionai.games.<game_name>.adapter`):
 ```bash
-python run.py --game captain_of_industry
-python run.py --game generic_sandbox
+python run.py --game generic_sandbox --config configs/generic.yaml
+python run.py --game captain_of_industry --config configs/captain_of_industry.yaml
 ```
 
 ## Adding a New Game Adapter
@@ -109,7 +110,7 @@ python run.py --game generic_sandbox
    `src/pixelvisionai/games/<your_game>/`
 2. Implement a `GameAdapter` class with the required interface.
 3. Add any game-specific modules (vision, rewards, actions, configs) inside the plugin.
-4. Register the adapter in `run.py` by adding it to the `ADAPTERS` map.
+4. Expose the adapter as `GameAdapterImpl` in `pixelvisionai.games.<your_game>.adapter`.
 5. Add a config file under `configs/` if needed.
 
 The **core engine remains unchanged** while game-specific logic stays in the plugin.

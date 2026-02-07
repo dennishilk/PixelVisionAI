@@ -10,7 +10,7 @@ from pixelvisionai.games.generic_sandbox.vision import detect_window_presence
 
 
 @dataclass
-class GenericSandboxAdapter(GameAdapter):
+class GameAdapterImpl(GameAdapter):
     name: str = "generic_sandbox"
 
     def detect_game_state(self, observation: np.ndarray) -> Dict[str, Any]:
@@ -33,3 +33,8 @@ class GenericSandboxAdapter(GameAdapter):
 
     def calibration_procedure(self) -> None:
         return None
+
+
+GenericSandboxAdapter = GameAdapterImpl
+
+__all__ = ["GameAdapterImpl", "GenericSandboxAdapter"]

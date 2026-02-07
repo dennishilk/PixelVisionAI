@@ -11,7 +11,7 @@ from pixelvisionai.games.captain_of_industry.vision import detect_basic_state
 
 
 @dataclass
-class CaptainOfIndustryAdapter(GameAdapter):
+class GameAdapterImpl(GameAdapter):
     name: str = "captain_of_industry"
 
     def detect_game_state(self, observation: np.ndarray) -> Dict[str, Any]:
@@ -40,3 +40,8 @@ class CaptainOfIndustryAdapter(GameAdapter):
 
     def calibration_procedure(self) -> None:
         return None
+
+
+CaptainOfIndustryAdapter = GameAdapterImpl
+
+__all__ = ["GameAdapterImpl", "CaptainOfIndustryAdapter"]
